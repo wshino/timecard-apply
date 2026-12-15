@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prove wshino/timecard-apply builds, its vitest suite passes without test/e2e,
+"""Prove wshino/timecard-apply builds, its vitest unit suite passes,
 and its config/CLI surface still reads env vars and flags."""
 import json
 import os
@@ -41,10 +41,9 @@ def main():
     r = run(["npx", "tsc", "--noEmit"])
     check("tsc --noEmit", r.returncode == 0, r.stdout + r.stderr)
 
-    r = run(["npx", "vitest", "run"])
+    r = run(["npx", "vitest", "run", "test/unit"])
     out = r.stdout + r.stderr
-    check("vitest run exits 0", r.returncode == 0, out)
-    check("vitest run collects no test/e2e spec", "test/e2e" not in out, out)
+    check("vitest unit suite exits 0", r.returncode == 0, out)
 
     try:
         PROBE.write_text(

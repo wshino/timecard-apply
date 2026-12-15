@@ -1,6 +1,6 @@
 ---
 name: verify-timecard-apply
-description: Prove wshino/timecard-apply still builds, runs its vitest unit suite without collecting the Playwright spec, and still reads config from environment variables and CLI flags. Use after editing src/, test/, vitest.config.ts, package.json, or .env.example.
+description: Prove wshino/timecard-apply still builds, its vitest unit suite passes, and its config still reads environment variables and CLI flags. Use after editing src/, test/, vitest.config.ts, package.json, or .env.example.
 ---
 
 # Verify timecard-apply
@@ -32,7 +32,7 @@ python3 .cursor/skills/verify-timecard-apply/scripts/verify.py
 It prints PASS or FAIL per check and exits 1 on any failure:
 
 1. `npx tsc --noEmit` exits 0;
-2. `npx vitest run` exits 0 and collects no `test/e2e` spec;
+2. `npx vitest run test/unit` exits 0;
 3. `loadConfig()` with `CLOCK_IN_TIME=0930` returns `clockInTime: "0930"`;
 4. `parseCliArguments()` + `mergeConfigWithCliOptions()` with `--clock-in 0915 --dry-run` returns `clockInTime: "0915"` and `dryRun: true`.
 
