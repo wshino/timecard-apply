@@ -1,7 +1,5 @@
 import { chromium, Browser, Page } from 'playwright';
 import dotenv from 'dotenv';
-import * as fs from 'fs';
-import * as path from 'path';
 import { KingOfTimeError, ErrorCodes } from './types';
 import { 
   handleLoginError, 
@@ -12,7 +10,7 @@ import {
 import { Config, loadConfig } from './config';
 import { logger, logProcessingResult, logSession } from './utils/logger';
 import { withRetry, isRetryableError } from './utils/retry';
-import { parseCliArguments, mergeConfigWithCliOptions, loadConfigFromFile, CliOptions } from './cli';
+import { parseCliArguments, mergeConfigWithCliOptions, loadConfigFromFile } from './cli';
 
 dotenv.config();
 
@@ -285,13 +283,6 @@ async function applyTimecard() {
       // Get all rows with error status
       const errorRows = await page.$$('tr:has(td[title="エラー勤務です。"])');
       if (!errorRows || errorRows.length === 0) {
-        const duration = Date.now() - startTime;
-        if (config.dryRun) {
-          logger.info(`[DRY RUN] Processing complete! Would process: ${processedCount}, Errors: ${errorCount}, Skipped: ${skippedCount}`);
-        } else {
-          logger.info(`Processing complete! Processed: ${processedCount}, Errors: ${errorCount}, Skipped: ${skippedCount}`);
-        }
-        logSession('end', { processed: processedCount, errors: errorCount, skipped: skippedCount, duration });
         break;
       }
 
@@ -388,6 +379,14 @@ async function applyTimecard() {
       }
     }
 
+    const duration = Date.now() - startTime;
+    if (config.dryRun) {
+      logger.info(`[DRY RUN] Processing complete! Would process: ${processedCount}, Errors: ${errorCount}, Skipped: ${skippedCount}`);
+    } else {
+      logger.info(`Processing complete! Processed: ${processedCount}, Errors: ${errorCount}, Skipped: ${skippedCount}`);
+    }
+    logSession('end', { processed: processedCount, errors: errorCount, skipped: skippedCount, duration });
+
   } catch (error: any) {
     logger.error('=== Fatal Error ===', {
       type: error.code || 'Unknown',
@@ -406,7 +405,7 @@ async function applyTimecard() {
       }
     });
     
-    process.exit(1);
+    process.exitCode = 1;
   } finally {
     if (browser) {
       await browser.close();
