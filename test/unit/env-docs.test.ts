@@ -1,17 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
-
-const REPO_ROOT = path.join(__dirname, '../..');
-const SRC_DIR = path.join(REPO_ROOT, 'src');
-
-function listSourceFiles(dir: string): string[] {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return listSourceFiles(full);
-    return entry.name.endsWith('.ts') ? [full] : [];
-  });
-}
+import { REPO_ROOT, SRC_DIR, listSourceFiles } from './source-files';
 
 function envVarsReadInSources(): string[] {
   const names = new Set<string>();
