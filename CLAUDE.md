@@ -21,4 +21,5 @@ King of Time の勤務データのエラー行に打刻申請を自動実行す�
 | ルール | 強制するもの |
 | --- | --- |
 | `src/` が読む環境変数は `.env.example` に書く | `test/unit/env-docs.test.ts` |
+| `test/unit` のヘルパーは再定義せず `test/unit/source-files.ts` から import する | `test/unit/helper-owner.test.ts` |
 | `src/` に未使用の import / 変数を残さない | `tsconfig.json` の `noUnusedLocals` / `noUnusedParameters` |
