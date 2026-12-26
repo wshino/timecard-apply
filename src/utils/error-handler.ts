@@ -1,5 +1,6 @@
 import { Page } from 'playwright';
 import { KingOfTimeError, ErrorCodes } from '../types';
+import { isNetworkError } from './network-error';
 
 export async function handleLoginError(page: Page, error: any): Promise<never> {
   const errorMessage = await page.locator('.error-message').textContent().catch(() => null);
@@ -31,7 +32,7 @@ export async function checkSessionTimeout(page: Page): Promise<boolean> {
 }
 
 export function handleNetworkError(error: any): never {
-  if (error.message?.includes('net::') || error.message?.includes('NS_ERROR_')) {
+  if (isNetworkError(error)) {
     throw new KingOfTimeError(
       'Network connection error occurred',
       ErrorCodes.NETWORK_ERROR,
