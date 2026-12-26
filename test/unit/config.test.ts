@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { loadConfig, defaultConfig } from '../../src/config';
 
 describe('Config', () => {
