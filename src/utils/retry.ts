@@ -1,4 +1,5 @@
 import { logger } from './logger';
+import { isNetworkError } from './network-error';
 
 export interface RetryOptions {
   maxAttempts: number;
@@ -54,7 +55,7 @@ export async function withRetry<T>(
 
 export function isRetryableError(error: any): boolean {
   // Network errors
-  if (error.message?.includes('net::') || error.message?.includes('NS_ERROR_')) {
+  if (isNetworkError(error)) {
     return true;
   }
   
