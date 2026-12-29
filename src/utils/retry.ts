@@ -1,5 +1,6 @@
 import { logger } from './logger';
 import { isNetworkError } from './network-error';
+import { Config } from '../config';
 
 export interface RetryOptions {
   maxAttempts: number;
@@ -14,6 +15,18 @@ const defaultOptions: RetryOptions = {
   backoffFactor: 2,
   shouldRetry: () => true,
 };
+
+export function retryOptionsFromConfig(
+  config: Pick<Config, 'maxRetries' | 'retryDelayMs' | 'retryBackoffFactor'>,
+  shouldRetry: (error: any) => boolean = isRetryableError
+): Partial<RetryOptions> {
+  return {
+    maxAttempts: config.maxRetries,
+    delayMs: config.retryDelayMs,
+    backoffFactor: config.retryBackoffFactor,
+    shouldRetry,
+  };
+}
 
 export async function withRetry<T>(
   fn: () => Promise<T>,

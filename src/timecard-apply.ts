@@ -9,7 +9,7 @@ import {
 } from './utils/error-handler';
 import { Config, loadConfig } from './config';
 import { logger, logProcessingResult, logSession } from './utils/logger';
-import { withRetry, isRetryableError } from './utils/retry';
+import { withRetry, isRetryableError, retryOptionsFromConfig } from './utils/retry';
 import { parseCliArguments, mergeConfigWithCliOptions, loadConfigFromFile } from './cli';
 
 dotenv.config();
@@ -22,12 +22,7 @@ async function login(page: Page, config: Config): Promise<void> {
         waitUntil: 'domcontentloaded',
         timeout: config.navigationTimeout 
       }),
-      {
-        maxAttempts: config.maxRetries,
-        delayMs: config.retryDelayMs,
-        backoffFactor: config.retryBackoffFactor,
-        shouldRetry: isRetryableError,
-      }
+      retryOptionsFromConfig(config)
     );
 
     // Check for required credentials
@@ -62,12 +57,7 @@ async function login(page: Page, config: Config): Promise<void> {
     try {
       await withRetry(
         () => page.waitForNavigation({ timeout: config.pageLoadTimeout, waitUntil: 'networkidle' }),
-        {
-          maxAttempts: config.maxRetries,
-          delayMs: config.retryDelayMs,
-          backoffFactor: config.retryBackoffFactor,
-          shouldRetry: isRetryableError,
-        }
+        retryOptionsFromConfig(config)
       );
     } catch (error) {
       await handleLoginError(page, error);
@@ -320,22 +310,17 @@ async function applyTimecard() {
       try {
         await withRetry(
           () => processErrorRow(page, targetRow, config),
-          {
-            maxAttempts: config.maxRetries,
-            delayMs: config.retryDelayMs,
-            backoffFactor: config.retryBackoffFactor,
-            shouldRetry: (error) => {
-              // Retry on specific errors
-              if (isRetryableError(error)) {
-                return true;
-              }
-              // Also retry on element not found errors as the page might be loading
-              if (error.code === ErrorCodes.ELEMENT_NOT_FOUND) {
-                return true;
-              }
-              return false;
-            },
-          }
+          retryOptionsFromConfig(config, (error) => {
+            // Retry on specific errors
+            if (isRetryableError(error)) {
+              return true;
+            }
+            // Also retry on element not found errors as the page might be loading
+            if (error.code === ErrorCodes.ELEMENT_NOT_FOUND) {
+              return true;
+            }
+            return false;
+          })
         );
         processedCount++;
         if (config.dryRun) {
