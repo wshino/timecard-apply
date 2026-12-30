@@ -90,11 +90,7 @@ async function processErrorRow(page: Page, targetRow: any, config: Config): Prom
   
   const selectLocator = await targetRow.$('select.htBlock-selectOther');
   if (!selectLocator) {
-    throw new KingOfTimeError(
-      'Select element not found in the row',
-      ErrorCodes.ELEMENT_NOT_FOUND,
-      { context: 'error row processing' }
-    );
+    handleElementNotFound('select.htBlock-selectOther', 'error row processing');
   }
   
   await selectLocator.selectOption({ label: '打刻申請' });
@@ -116,11 +112,7 @@ async function processErrorRow(page: Page, targetRow: any, config: Config): Prom
   }
   
   if (!buttonClicked) {
-    throw new KingOfTimeError(
-      'Application button not found',
-      ErrorCodes.ELEMENT_NOT_FOUND,
-      { context: 'row action buttons' }
-    );
+    handleElementNotFound('input[type="button"][id^="button_"]', 'row action buttons');
   }
 
   // Wait for the form to appear
@@ -141,11 +133,7 @@ async function processErrorRow(page: Page, targetRow: any, config: Config): Prom
   });
   
   if (!clockInSelectResult) {
-    throw new KingOfTimeError(
-      'Clock-in type selector not found',
-      ErrorCodes.ELEMENT_NOT_FOUND,
-      { context: 'time entry form' }
-    );
+    handleElementNotFound('#recording_type_code_1', 'time entry form');
   }
   
   await page.waitForTimeout(1000);
@@ -166,11 +154,7 @@ async function processErrorRow(page: Page, targetRow: any, config: Config): Prom
   });
   
   if (!clockOutSelectResult) {
-    throw new KingOfTimeError(
-      'Clock-out type selector not found',
-      ErrorCodes.ELEMENT_NOT_FOUND,
-      { context: 'time entry form' }
-    );
+    handleElementNotFound('#recording_type_code_2', 'time entry form');
   }
   
   await page.waitForTimeout(1000);
@@ -181,11 +165,7 @@ async function processErrorRow(page: Page, targetRow: any, config: Config): Prom
   logger.debug('Clicking final submit button...');
   const finalButton = await page.waitForSelector('#button_01', { timeout: config.elementTimeout });
   if (!finalButton) {
-    throw new KingOfTimeError(
-      'Submit button not found',
-      ErrorCodes.ELEMENT_NOT_FOUND,
-      { context: 'time entry form submission' }
-    );
+    handleElementNotFound('#button_01', 'time entry form submission');
   }
   
   if (config.dryRun) {
