@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { withRetry, isRetryableError } from '../../src/utils/retry';
+import { withRetry, isRetryableError, retryOptionsFromConfig } from '../../src/utils/retry';
 
 describe('Retry Utils', () => {
   beforeEach(() => {
@@ -65,6 +65,31 @@ describe('Retry Utils', () => {
       expect(fn).toHaveBeenCalledTimes(3);
       // First retry: 10ms, Second retry: 20ms, Total minimum: 30ms
       expect(duration).toBeGreaterThanOrEqual(30);
+    });
+  });
+
+  describe('retryOptionsFromConfig', () => {
+    it('maps config retry settings and defaults shouldRetry to isRetryableError', () => {
+      const options = retryOptionsFromConfig({
+        maxRetries: 5,
+        retryDelayMs: 250,
+        retryBackoffFactor: 3,
+      });
+
+      expect(options.maxAttempts).toBe(5);
+      expect(options.delayMs).toBe(250);
+      expect(options.backoffFactor).toBe(3);
+      expect(options.shouldRetry?.(new Error('net::ERR_CONNECTION_REFUSED'))).toBe(true);
+      expect(options.shouldRetry?.(new Error('Invalid input'))).toBe(false);
+    });
+
+    it('uses the supplied shouldRetry when given', () => {
+      const options = retryOptionsFromConfig(
+        { maxRetries: 2, retryDelayMs: 10, retryBackoffFactor: 1 },
+        () => false
+      );
+
+      expect(options.shouldRetry?.(new Error('net::ERR_CONNECTION_REFUSED'))).toBe(false);
     });
   });
 
