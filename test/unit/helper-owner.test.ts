@@ -7,7 +7,7 @@ const UNIT_DIR = path.join(REPO_ROOT, 'test/unit');
 const SHARED = 'test/unit/source-files.ts';
 
 function unitFiles(): string[] {
-  return listSourceFiles(UNIT_DIR).filter((file) => file !== path.join(UNIT_DIR, 'source-files.ts'));
+  return listSourceFiles(UNIT_DIR);
 }
 
 function topLevelFunctions(file: string): string[] {
@@ -38,8 +38,9 @@ describe('test helper ownership', () => {
   it('imports shared path constants and the source walker from test/unit/source-files.ts', () => {
     const offenders: string[] = [];
     for (const file of unitFiles()) {
-      const source = fs.readFileSync(file, 'utf-8');
       const rel = path.relative(REPO_ROOT, file);
+      if (rel === SHARED) continue;
+      const source = fs.readFileSync(file, 'utf-8');
       for (const name of ['REPO_ROOT', 'SRC_DIR']) {
         if (new RegExp(`^(?:export\\s+)?const\\s+${name}\\b`, 'm').test(source)) {
           offenders.push(`${rel}: redefines ${name}`);
